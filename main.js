@@ -9,7 +9,7 @@ const fit = (cv, cap = 1.75) => { const r = cv.getBoundingClientRect(), k = Math
 {
   const cv = $('#sea'), c = cv.getContext('2d'), B = img('boat'), I = img('island'), N = 150, h = new Float32Array(N), v = new Float32Array(N); let W, H, k, on = true, t = 0, drops = [], by = 0, bv = 0, br = 0, jump = 0, last = 0, lx = null;
   const size = () => { [W, H, k] = fit(cv); }; size(); new ResizeObserver(size).observe(cv);
-  const lv = () => H * (W < 760 ? .66 : .64), amb = (x, z) => Math.sin(x * .0062 + t * 1.15 + z) * 9 + Math.sin(x * .0135 - t * 1.6 + z * 2) * 5;
+  const lv = () => H * (W < 760 ? .785 : .81), amb = (x, z) => Math.sin(x * .0062 + t * 1.15 + z) * 9 + Math.sin(x * .0135 - t * 1.6 + z * 2) * 5;
   const at = x => { const f = clamp(x / W) * (N - 1), i = Math.min(N - 2, f | 0); return h[i] + (h[i + 1] - h[i]) * (f - i); };
   const poke = (x, f) => { if (W < 760) f *= .6; const i = clamp(x / W) * (N - 1); for (let j = 0; j < N; j++) { const d = (j - i) * W / N / 46; v[j] += f * Math.exp(-d * d); } };
   const splash = (x, y, n, p) => { for (let i = 0; i < n; i++) drops.push({ x, y, vx: rnd(-p, p) * .7, vy: rnd(-p * 1.5, -p * .3), r: rnd(3, 10) }); };
@@ -24,7 +24,7 @@ const fit = (cv, cap = 1.75) => { const r = cv.getBoundingClientRect(), k = Math
     c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H); const s = W < 760 ? .8 : 1, iw = clamp(W * .13, 96, 210);
     if (I.naturalWidth) c.drawImage(I, W * (W < 760 ? .82 : .93) - iw / 2, lv() - iw * 1.02, iw, iw * I.naturalHeight / I.naturalWidth);
     wave(2.4, -24, '#8BE6F7', '#2EC4E8', .6); wave(1.1, -10, '#4FD5F0', '#17B2DF', .8);
-    if (B.naturalWidth) { const w = Math.min(H * (W < 760 ? .5 : .66), W * (W < 760 ? .58 : .32)), hh = w * B.naturalHeight / B.naturalWidth; c.save(); c.translate(bx(), lv() + by + hh * .1); c.rotate(br * .8); c.drawImage(B, -w / 2, -hh, w, hh); c.restore(); cv._b = [bx() - w * .46, lv() + by - hh * .8, w * .92, hh]; }
+    if (B.naturalWidth) { const w = Math.min(H * (W < 760 ? .37 : .52), W * (W < 760 ? .66 : .36)), hh = w * B.naturalHeight / B.naturalWidth; c.save(); c.translate(bx(), lv() + by + hh * .13); c.rotate(br * .8); c.drawImage(B, -w / 2, -hh, w, hh); c.restore(); cv._b = [bx() - w * .46, lv() + by - hh * .8, w * .92, hh]; }
     wave(0, 0, '#28C3E9', '#0E9FD8', 1);
     c.strokeStyle = '#ffffffb0'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); for (let x = -6; x <= W + 12; x += 12) c.lineTo(x, lv() + amb(x, 0) + at(x)); c.stroke();
     c.fillStyle = '#ffffff55'; for (let i = 0; i < 9; i++) { const x = (i * 197 + t * 14 * (1 + i % 3)) % (W + 160) - 80, y = lv() + 34 + (i * 37 % 100) / 100 * (H - lv() - 50); c.beginPath(); c.roundRect(x, y, 34 + i % 4 * 18, 5, 3); c.fill(); }
@@ -76,14 +76,24 @@ let openChest = () => {};
 /* ---------- bubbles you can pop ---------- */
 $$('.bb').forEach(b => b.addEventListener('click', () => { if (b.classList.contains('pop')) return; const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 22, r.width * .46); b.classList.remove('back'); b.classList.add('pop'); setTimeout(() => { b.classList.remove('pop'); b.classList.add('back'); }, 1300); }));
 
-/* ---------- lamplight over the big words: follows you, wanders when you don't ---------- */
+/* ---------- toys that burst out of whatever you tap ---------- */
+const toys = (x, y, names, n = 10, sz = 78) => { if (RM) return; for (let i = 0; i < n; i++) { const e = new Image(); e.src = `img/${names[i % names.length]}.webp`; e.className = 'toy'; e.alt = ''; const s = rnd(sz * .6, sz * 1.15); e.style.width = s + 'px'; document.body.append(e); let px = x - s / 2, py = y - s / 2, vx = rnd(-1, 1) * Math.min(640, innerWidth * .8), vy = rnd(-1150, -520), a = rnd(-40, 40), va = rnd(-420, 420), l = 0, t = i * -.018; const f = n2 => { const d = l ? Math.min(.033, (n2 - l) / 1000) : .016; l = n2; t += d; if (t > 0) { vy += 1750 * d; px += vx * d; py += vy * d; a += va * d; } e.style.transform = `translate(${px}px,${py}px) rotate(${a}deg) scale(${clamp(t * 6, .1, 1)})`; if (t < 2.2 && py < innerHeight + 200) requestAnimationFrame(f); else e.remove(); }; requestAnimationFrame(f); } };
+const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+/* ---------- logo letters ---------- */
 {
-  const l = $('#lamp'), lit = $('.lit', l), S = lit.style; let on = false, x = 0, y = 0, tx = 0, ty = 0, idle = 9, last = 0, t = 0;
-  const mv = e => { const r = lit.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; idle = 0; };
-  $('#why').addEventListener('pointermove', mv); $('#why').addEventListener('pointerdown', mv);
-  const gl = $('#glow').style, its = $$('li', lit); let cx = 0, cy = 0; const meas = () => { const s = $('#why').getBoundingClientRect(), r = lit.getBoundingClientRect(); cx = r.left - s.left; cy = r.top - s.top; }; addEventListener('resize', meas);
-  const loop = n => { if (!on) return; requestAnimationFrame(loop); const d = last ? Math.min(.05, (n - last) / 1000) : .016; last = n; idle += d; t += d; if (idle > 1.6) { const e = its[Math.floor(t / 1.7) % 4]; tx = e.offsetLeft + e.offsetWidth / 2; ty = e.offsetTop + e.offsetHeight * .45; } x += (tx - x) * Math.min(1, d * 6); y += (ty - y) * Math.min(1, d * 6); S.setProperty('--mx', x.toFixed(1) + 'px'); S.setProperty('--my', y.toFixed(1) + 'px'); const R = clamp(its[0].offsetWidth * .92, 130, 330); S.setProperty('--r', R.toFixed(0) + 'px'); gl.transform = `translate(${(cx + x).toFixed(1)}px,${(cy + y).toFixed(1)}px) scale(${(R / 300).toFixed(2)})`; };
-  if (RM) S.setProperty('--r', '200vw'); else seenBy(l, s => { if (s && !on) { meas(); on = true; last = 0; requestAnimationFrame(loop); } else if (!s) on = false; });
+  const h = $('#top'); h.classList.add('logoin'); setTimeout(() => h.classList.remove('logoin'), 1700);
+  $$('#logo button').forEach((b, k) => b.addEventListener('click', () => { const g = $$('#logo .lg').map(r => r.children[k]); g.forEach(e => e.classList.remove('hit')); void b.offsetWidth; g.forEach(e => e.classList.add('hit')); setTimeout(() => g.forEach(e => e.classList.remove('hit')), 760); toys(...mid(b), ['coin'], 7, 52); }));
+  addEventListener('load', () => setTimeout(() => 'bulb,pencil,rocket,island,puzzle,gift,laptop,pad,phones,chat'.split(',').forEach(n => { new Image().src = `img/${n}.webp`; }), 2500));
+}
+
+/* ---------- why: character select ---------- */
+{
+  const st = $('#st'), hb = $('#hero1'), im = $$('img', hb), bs = $$('#pk button'), w = $('#big3'); let cur = -1, seen = false, tm = 0;
+  const go = i => { if (i === cur) return; cur = i; im.forEach((e, k) => e.classList.toggle('on', k === i)); bs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); st.style.setProperty('--c', bs[i].dataset.c); w.textContent = bs[i].dataset.w; w.classList.remove('in'); void w.offsetWidth; w.classList.add('in'); };
+  const arm = (d = 3000) => { clearTimeout(tm); if (seen && !RM) tm = setTimeout(() => { go((cur + 1) % 4); arm(); }, d); }, pop = () => { hb.classList.remove('tap'); void hb.offsetWidth; hb.classList.add('tap'); setTimeout(() => hb.classList.remove('tap'), 560); toys(...mid(hb), bs[cur].dataset.p.split(','), innerWidth < 760 ? 9 : 14); };
+  bs.forEach((b, i) => b.addEventListener('click', () => { go(i); setTimeout(pop, 260); arm(5000); })); hb.addEventListener('click', () => { pop(); arm(5000); });
+  go(0); seenBy(st, s => { seen = s; arm(); }, { threshold: .35 });
 }
 
 /* ---------- showcase: the next clip rises like a bubble ---------- */
@@ -104,6 +114,7 @@ $$('.bb').forEach(b => b.addEventListener('click', () => { if (b.classList.conta
   const cx = i => bs[i].parentElement.offsetLeft + bs[i].offsetWidth / 2, place = x => { kn.style.left = x + 'px'; $('img', kn).style.rotate = x * 1.6 + 'deg'; };
   const go = i => { if (i !== cur) { cur = i; const T = bs[i].dataset.h; cols.forEach((s, k) => { if (k !== 2) s.style.transform = `translateY(-${T[k]}em)`; }); wt.textContent = bs[i].dataset.t; ics.forEach((m, k) => m.classList.toggle('on', k === i)); bs.forEach((b, k) => b.setAttribute('aria-current', k === i)); } if (!drag) place(cx(i)); };
   const arm = () => { clearTimeout(tm); if (seen && !RM && !touched) tm = setTimeout(() => { go((cur + 1) % 6); arm(); }, 2800); };
+  const nxt = () => { touched = true; go((cur + 1) % 6); toys(...mid($('#ic')), [['rocket', 'coin'], ['island', 'coin'], ['pencil', 'pad'], ['coin'], ['gift', 'phones', 'coin'], ['coin']][cur], 8, 64); }; $('#ic').addEventListener('click', nxt); $('#ct').addEventListener('click', nxt);
   bs.forEach((b, i) => { b.setAttribute('aria-label', b.dataset.h + ' ' + b.dataset.t); b.addEventListener('click', () => { touched = true; go(i); arm(); }); });
   const X = e => clamp(e.clientX - tk.getBoundingClientRect().left, cx(0), cx(5)), near = x => bs.reduce((m, _, i) => Math.abs(cx(i) - x) < Math.abs(cx(m) - x) ? i : m, 0);
   kn.addEventListener('pointerdown', e => { drag = touched = true; tk.classList.add('drag'); kn.setPointerCapture(e.pointerId); clearTimeout(tm); e.preventDefault(); }); kn.style.touchAction = 'none';
@@ -117,7 +128,7 @@ $$('.bb').forEach(b => b.addEventListener('click', () => { if (b.classList.conta
   addEventListener('pointermove', e => { if (!on) return; if (drag !== null) { const d = e.clientX - drag; drag = e.clientX; ry += d * .5; vy = d * 26; return; } if (e.pointerType !== 'mouse') return; free = 0; const r = w.getBoundingClientRect(); ty = clamp((e.clientX - r.left - r.width / 2) / r.width, -1, 1) * 34; tx = clamp((r.top + r.height / 2 - e.clientY) / r.height, -1, 1) * 18; });
   w.addEventListener('pointerdown', e => { drag = e.clientX; }); const up = () => { drag = null; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   const loop = n => { if (!on) return; requestAnimationFrame(loop); const d = last ? Math.min(.05, (n - last) / 1000) : .016; last = n; t += d; free += d; if (free > 1.5) { ty = Math.sin(t * .9) * 24; tx = 7 + Math.cos(t * .7) * 6; }
-    if (drag === null) { if (Math.abs(vy) > 90) { ry += vy * d; vy *= Math.pow(.25, d); } else { vy = 0; const base = Math.round(ry / 360) * 360; ry += (base + ty - ry) * Math.min(1, d * 4); } } rx += (tx - rx) * Math.min(1, d * 5); S.setProperty('--rx', rx.toFixed(2) + 'deg'); S.setProperty('--ry', ry.toFixed(2) + 'deg'); S.setProperty('--sh', (((ry % 180) + 180) % 180 - 90) * -.28 + '%'); };
+    if (drag === null) { if (Math.abs(vy) > 90) { ry += vy * d; vy *= Math.pow(.25, d); } else { vy = 0; const base = Math.round(ry / 360) * 360; ry += (base + ty - ry) * Math.min(1, d * 4); } } rx += (tx - rx) * Math.min(1, d * 5); S.setProperty('--rx', rx.toFixed(2) + 'deg'); S.setProperty('--ry', ry.toFixed(2) + 'deg'); S.setProperty('--g', (Math.sin(ry * Math.PI / 90) * 50).toFixed(2)); };
   if (!RM) seenBy(w, s => { if (s && !on) { on = true; last = 0; requestAnimationFrame(loop); } else if (!s) { on = false; drag = null; } });
 }
 

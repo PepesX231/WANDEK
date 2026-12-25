@@ -24,7 +24,7 @@ const fit = (cv, cap = 1.75) => { const r = cv.getBoundingClientRect(), k = Math
     c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H); const s = W < 760 ? .8 : 1, iw = clamp(W * .13, 96, 210);
     if (I.naturalWidth) c.drawImage(I, W * (W < 760 ? .82 : .93) - iw / 2, lv() - iw * 1.02, iw, iw * I.naturalHeight / I.naturalWidth);
     wave(2.4, -24, '#8BE6F7', '#2EC4E8', .6); wave(1.1, -10, '#4FD5F0', '#17B2DF', .8);
-    if (B.naturalWidth) { const w = Math.min(H * (W < 760 ? .5 : .66), W * (W < 760 ? .58 : .32)), hh = w * B.naturalHeight / B.naturalWidth; c.save(); c.translate(bx(), lv() + by + hh * .17); c.rotate(br * .8); c.drawImage(B, -w / 2, -hh, w, hh); c.restore(); cv._b = [bx() - w * .46, lv() + by - hh * .8, w * .92, hh]; }
+    if (B.naturalWidth) { const w = Math.min(H * (W < 760 ? .5 : .66), W * (W < 760 ? .58 : .32)), hh = w * B.naturalHeight / B.naturalWidth; c.save(); c.translate(bx(), lv() + by + hh * .1); c.rotate(br * .8); c.drawImage(B, -w / 2, -hh, w, hh); c.restore(); cv._b = [bx() - w * .46, lv() + by - hh * .8, w * .92, hh]; }
     wave(0, 0, '#28C3E9', '#0E9FD8', 1);
     c.strokeStyle = '#ffffffb0'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); for (let x = -6; x <= W + 12; x += 12) c.lineTo(x, lv() + amb(x, 0) + at(x)); c.stroke();
     c.fillStyle = '#ffffff55'; for (let i = 0; i < 9; i++) { const x = (i * 197 + t * 14 * (1 + i % 3)) % (W + 160) - 80, y = lv() + 34 + (i * 37 % 100) / 100 * (H - lv() - 50); c.beginPath(); c.roundRect(x, y, 34 + i % 4 * 18, 5, 3); c.fill(); }
@@ -42,7 +42,7 @@ const fit = (cv, cap = 1.75) => { const r = cv.getBoundingClientRect(), k = Math
 const bubbles = [];
 {
   const cv = $('#bub'), c = cv.getContext('2d'), dv = $('#diver'), deep = $('#deep'), secs = $$('#deep section'); let W, H, k, last = 0, x = innerWidth * .8, y = -200, vx = 0, vy = 0, face = 1, t = 0, breath = 1, sy = scrollY, amb = 0;
-  const size = () => { [W, H, k] = fit(cv, 1.5); }; size(); addEventListener('resize', size); const SIDE = [.945, .06, .94, .07, .92, .25];
+  const size = () => { [W, H, k] = fit(cv, 1.5); }; size(); addEventListener('resize', size); const SIDE = [.955, .04, .94, .07, .92, .25];
   const loop = n => {
     requestAnimationFrame(loop); if (document.hidden) return; const d = last ? Math.min(.033, (n - last) / 1000) : .016; last = n; t += d;
     const top = deep.getBoundingClientRect().top, under = top < H * .55, w = dv.offsetWidth, small = W < 760, ds = scrollY - sy; sy = scrollY;
@@ -81,8 +81,9 @@ $$('.bb').forEach(b => b.addEventListener('click', () => { if (b.classList.conta
   const l = $('#lamp'), lit = $('.lit', l), S = lit.style; let on = false, x = 0, y = 0, tx = 0, ty = 0, idle = 9, last = 0, t = 0;
   const mv = e => { const r = lit.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; idle = 0; };
   $('#why').addEventListener('pointermove', mv); $('#why').addEventListener('pointerdown', mv);
-  const loop = n => { if (!on) return; requestAnimationFrame(loop); const d = last ? Math.min(.05, (n - last) / 1000) : .016; last = n; idle += d; t += d; const W = lit.clientWidth, H = lit.clientHeight; if (idle > 1.6) { const u = t * .3 % 4, row = Math.floor(u), f = u - row, py = parseFloat(getComputedStyle(lit).paddingTop); tx = W * (.5 + Math.sin(f * 6.283 - 1.57) * .3); ty = py + (H - 2 * py) * (row + .5) / 4; } x += (tx - x) * Math.min(1, d * 7); y += (ty - y) * Math.min(1, d * 7); S.setProperty('--mx', x.toFixed(1) + 'px'); S.setProperty('--my', y.toFixed(1) + 'px'); S.setProperty('--r', clamp(W * .24, 110, 300).toFixed(0) + 'px'); };
-  if (RM) S.setProperty('--r', '200vw'); else seenBy(l, s => { if (s && !on) { on = true; last = 0; requestAnimationFrame(loop); } else if (!s) on = false; });
+  const gl = $('#glow').style, its = $$('li', lit); let cx = 0, cy = 0; const meas = () => { const s = $('#why').getBoundingClientRect(), r = lit.getBoundingClientRect(); cx = r.left - s.left; cy = r.top - s.top; }; addEventListener('resize', meas);
+  const loop = n => { if (!on) return; requestAnimationFrame(loop); const d = last ? Math.min(.05, (n - last) / 1000) : .016; last = n; idle += d; t += d; if (idle > 1.6) { const e = its[Math.floor(t / 1.7) % 4]; tx = e.offsetLeft + e.offsetWidth / 2; ty = e.offsetTop + e.offsetHeight * .45; } x += (tx - x) * Math.min(1, d * 6); y += (ty - y) * Math.min(1, d * 6); S.setProperty('--mx', x.toFixed(1) + 'px'); S.setProperty('--my', y.toFixed(1) + 'px'); const R = clamp(its[0].offsetWidth * .92, 130, 330); S.setProperty('--r', R.toFixed(0) + 'px'); gl.transform = `translate(${(cx + x).toFixed(1)}px,${(cy + y).toFixed(1)}px) scale(${(R / 300).toFixed(2)})`; };
+  if (RM) S.setProperty('--r', '200vw'); else seenBy(l, s => { if (s && !on) { meas(); on = true; last = 0; requestAnimationFrame(loop); } else if (!s) on = false; });
 }
 
 /* ---------- showcase: the next clip rises like a bubble ---------- */
@@ -98,11 +99,12 @@ $$('.bb').forEach(b => b.addEventListener('click', () => { if (b.classList.conta
 /* ---------- plan: drag the coin, the clock rolls ---------- */
 {
   const tk = $('#tk'), bs = $$('button', tk), kn = $('.kn', tk), tmE = $('.tm'), wt = $('.wt'), ics = $$('.ic img'); let cur = -1, seen = false, tm = 0, drag = false, touched = false;
+  bs.forEach(b => { b.dataset.h = b.textContent; b.innerHTML = `<b>${b.textContent}</b>`; });
   const cols = [0, 1, 2, 3, 4].map(i => { const s = document.createElement('span'); s.innerHTML = i === 2 ? '<i>:</i>' : Array.from({ length: 10 }, (_, d) => `<i>${d}</i>`).join(''); tmE.append(s); return s; });
   const cx = i => bs[i].parentElement.offsetLeft + bs[i].offsetWidth / 2, place = x => { kn.style.left = x + 'px'; $('img', kn).style.rotate = x * 1.6 + 'deg'; };
-  const go = i => { if (i !== cur) { cur = i; const T = bs[i].textContent; cols.forEach((s, k) => { if (k !== 2) s.style.transform = `translateY(-${T[k]}em)`; }); wt.textContent = bs[i].dataset.t; ics.forEach((m, k) => m.classList.toggle('on', k === i)); bs.forEach((b, k) => b.setAttribute('aria-current', k === i)); } if (!drag) place(cx(i)); };
+  const go = i => { if (i !== cur) { cur = i; const T = bs[i].dataset.h; cols.forEach((s, k) => { if (k !== 2) s.style.transform = `translateY(-${T[k]}em)`; }); wt.textContent = bs[i].dataset.t; ics.forEach((m, k) => m.classList.toggle('on', k === i)); bs.forEach((b, k) => b.setAttribute('aria-current', k === i)); } if (!drag) place(cx(i)); };
   const arm = () => { clearTimeout(tm); if (seen && !RM && !touched) tm = setTimeout(() => { go((cur + 1) % 6); arm(); }, 2800); };
-  bs.forEach((b, i) => { b.setAttribute('aria-label', b.textContent + ' ' + b.dataset.t); b.addEventListener('click', () => { touched = true; go(i); arm(); }); });
+  bs.forEach((b, i) => { b.setAttribute('aria-label', b.dataset.h + ' ' + b.dataset.t); b.addEventListener('click', () => { touched = true; go(i); arm(); }); });
   const X = e => clamp(e.clientX - tk.getBoundingClientRect().left, cx(0), cx(5)), near = x => bs.reduce((m, _, i) => Math.abs(cx(i) - x) < Math.abs(cx(m) - x) ? i : m, 0);
   kn.addEventListener('pointerdown', e => { drag = touched = true; tk.classList.add('drag'); kn.setPointerCapture(e.pointerId); clearTimeout(tm); e.preventDefault(); }); kn.style.touchAction = 'none';
   kn.addEventListener('pointermove', e => { if (!drag) return; const x = X(e); place(x); go(near(x)); }); const up = () => { if (!drag) return; drag = false; tk.classList.remove('drag'); go(cur); }; kn.addEventListener('pointerup', up); kn.addEventListener('pointercancel', up);
@@ -132,7 +134,7 @@ $$('.bb').forEach(b => b.addEventListener('click', () => { if (b.classList.conta
   };
   const draw = () => { c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H); if (!COIN.naturalWidth) return; for (const p of P) { const q = Math.abs(p.sv) < 1.2 ? 1 : Math.cos(p.s), sx = Math.max(.16, Math.abs(q)); c.save(); c.translate(p.x, p.y); c.rotate(p.a * .4); if (sx < .5) { c.fillStyle = '#D88E00'; c.beginPath(); c.ellipse(3, 0, p.r * sx, p.r, 0, 0, 7); c.fill(); } c.scale(sx, 1); c.drawImage(COIN, -p.r, -p.r, p.r * 2, p.r * 2); c.restore(); } };
   const loop = n => { if (!on) return; requestAnimationFrame(loop); if (document.hidden) return; const d = last ? Math.min(.026, (n - last) / 1000) : .016; last = n; step(d); draw(); }, start = () => { on = true; last = 0; requestAnimationFrame(loop); };
-  openChest = () => { const more = opened; opened = true; ch.classList.add('open'); $('#tip').classList.add('o'); ch.setAttribute('aria-label', 'แตะให้เหรียญพุ่งอีก'); if (!window.__full) $('#tip').textContent = 'แตะอีกได้เลย'; if (RM) return; pour(more ? 14 : window.__full ? (W < 760 ? 58 : 105) : (W < 760 ? 34 : 62)); };
+  openChest = () => { const more = opened; opened = true; ch.classList.add('open'); $('#tip').classList.add('o'); $('#cheer').classList.add('on'); ch.setAttribute('aria-label', 'แตะให้เหรียญพุ่งอีก'); if (!window.__full) $('#tip').textContent = 'แตะอีกได้เลย'; if (RM) return; pour(more ? 14 : window.__full ? (W < 760 ? 58 : 105) : (W < 760 ? 34 : 62)); };
   ch.addEventListener('click', openChest);
   end.addEventListener('pointermove', e => { const r = end.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; m.vx = clamp((x - m.x) * 8, -500, 500); m.vy = clamp((y - m.y) * 8, -500, 500); m.x = x; m.y = y; }); end.addEventListener('pointerleave', () => { m.x = m.y = -999; });
   seenBy(ch, s => { if (s && window.__full && !opened) setTimeout(openChest, 500); }, { threshold: .7 }); seenBy(end, s => { if (!s) on = false; else if (P.length && !on && !RM) start(); });

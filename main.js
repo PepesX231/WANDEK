@@ -13,7 +13,7 @@ const fit = (cv, cap = 1.75) => { const r = cv.getBoundingClientRect(), k = Math
   const at = x => { const f = clamp(x / W) * (N - 1), i = Math.min(N - 2, f | 0); return h[i] + (h[i + 1] - h[i]) * (f - i); };
   const poke = (x, f) => { if (W < 760) f *= .6; const i = clamp(x / W) * (N - 1); for (let j = 0; j < N; j++) { const d = (j - i) * W / N / 46; v[j] += f * Math.exp(-d * d); } };
   const splash = (x, y, n, p) => { for (let i = 0; i < n; i++) drops.push({ x, y, vx: rnd(-p, p) * .7, vy: rnd(-p * 1.5, -p * .3), r: rnd(3, 10) }); };
-  const bw = () => tall() ? Math.min(W * .98, H * .43) : Math.min(W * .49, H * .95);
+  const bw = () => tall() ? Math.min(W * .98, H * .395) : Math.min(W * .49, H * .95);
   const bx = () => tall() ? W * .5 : W - Math.max(W * .015, 24) - bw() / 2;
   const step = d => {
     t += d; for (let s = 0; s < 2; s++) { for (let i = 0; i < N; i++) { const l = h[Math.max(0, i - 1)], r = h[Math.min(N - 1, i + 1)]; v[i] += ((l + r - 2 * h[i]) * 210 - h[i] * 7) * d * .5; v[i] *= .994; } for (let i = 0; i < N; i++) h[i] += v[i] * d * .5; }
@@ -78,8 +78,45 @@ let openChest = () => {};
 const toys = (x, y, names, n = 10, sz = 78) => { if (RM) return; for (let i = 0; i < n; i++) { const e = new Image(); e.src = `img/${names[i % names.length]}.webp`; e.className = 'toy'; e.alt = ''; const s = rnd(sz * .6, sz * 1.15); e.style.width = s + 'px'; document.body.append(e); let px = x - s / 2, py = y - s / 2, vx = rnd(-1, 1) * Math.min(640, innerWidth * .8), vy = rnd(-1150, -520), a = rnd(-40, 40), va = rnd(-420, 420), l = 0, t = i * -.018; const f = n2 => { const d = l ? Math.min(.033, (n2 - l) / 1000) : .016; l = n2; t += d; if (t > 0) { vy += 1750 * d; px += vx * d; py += vy * d; a += va * d; } e.style.transform = `translate(${px}px,${py}px) rotate(${a}deg) scale(${clamp(t * 6, .1, 1)})`; if (t < 2.2 && py < innerHeight + 200) requestAnimationFrame(f); else e.remove(); }; requestAnimationFrame(f); } };
 const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
-/* ---------- get: the ticket is the star ---------- */
-$('#gm').addEventListener('click', e => { const b = e.currentTarget; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 560); toys(...mid($('img', b)), ['tick', 'coin'], innerWidth < 760 ? 10 : 16, 92); });
+/* ---------- try it: build the missing bits of a level, then the hamster plays it ---------- */
+{
+  const cv = $('#lab'), c = cv.getContext('2d'), tx = $('#lt'), go = $('#go'), H0 = img('h0'), H1 = img('h1'), H2 = img('h2'), H3 = img('h3'), BL = img('blk'), FL = img('flag'), C0 = img('chest0'), C1 = img('chest1');
+  const MAPS = { d: { h: [1, 1, 0, 0, 1, 2, 0, 0, 1, 1, 1], g: [[2, 0], [3, 0], [6, 1], [7, 0]] }, m: { h: [1, 1, 0, 0, 2, 0, 2], g: [[2, 0], [3, 0], [5, 1]] } };
+  let W, H, k, S, N, M, key, ox, base, mine = new Map(), got = new Set(), st = 'idle', px = 0, py = 1, seg = null, t = 0, on = false, last = 0, won = false, auto = 0, bump = 0, hov = null;
+  const say = s => { if (tx.textContent !== s) { tx.textContent = s; tx.classList.remove('pop'); void tx.offsetWidth; tx.classList.add('pop'); } };
+  const size = () => { [W, H, k] = fit(cv); const kk = W < 700 ? 'm' : 'd'; if (kk !== key) { key = kk; M = MAPS[kk]; N = M.h.length; mine.clear(); got.clear(); home(); } S = Math.min(W / N, H / 3.95); ox = (W - S * N) / 2; base = H - S * .12; };
+  const home = () => { px = 0; py = M.h[0]; seg = null; st = 'idle'; won = false; got.clear(); };
+  const has = (x, y) => y >= 0 && x >= 0 && x < N && (y < M.h[x] || mine.has(x + ',' + y)), open = () => M.g.filter(([x, y]) => !mine.has(x + ',' + y));
+  const next = () => { const x = Math.round(px) + 1; if (x >= N) return; let y = py; if (has(x, y)) { if (has(x, y + 1)) { st = 'wall'; bump = .7; say('สูงไป ลองทำเป็นขั้นบันได'); return; } y++; } else { while (y > 0 && !has(x, y - 1)) y--; if (!y) { st = 'fall'; seg = { a: px, y: py, t: 0 }; return; } } seg = { a: px, b: x, y: py, z: y, t: 0, hop: y !== py }; };
+  const run = () => { clearTimeout(auto); home(); st = 'run'; say('ลุ้น ๆ ...'); next(); };
+  const put = (x, y) => { const id = x + ',' + y; if (st === 'run' || st === 'fall') return; if (won) home(); if (mine.has(id)) mine.delete(id); else if (x > 0 && x < N - 1 && y < 4 && !has(x, y)) mine.set(id, t); else return; clearTimeout(auto); const o = open().length; if (o) say(o === 1 ? 'อีกบล็อกเดียว!' : `อีก ${o} บล็อก`); else { say('ครบแล้ว ไปเลย!'); auto = setTimeout(run, 650); } };
+  const cell = e => { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left - ox) / S), Math.floor((base - (e.clientY - r.top)) / S)]; };
+  cv.addEventListener('click', e => put(...cell(e))); cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hov = cell(e); }); cv.addEventListener('pointerleave', () => hov = null);
+  cv.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); const o = open()[0]; if (o) put(...o); else run(); }); go.addEventListener('click', run);
+  const win = () => { st = 'win'; won = true; say('สำเร็จ! นี่คือด่านแรกของน้อง'); go.textContent = 'เล่นอีกรอบ'; const r = cv.getBoundingClientRect(); toys(r.left + ox + (N - .5) * S, r.top + base - (py + .6) * S, ['coin', 'coin', 'tick'], 18, 66); };
+  const step = d => {
+    t += d; if (st === 'wall') { bump -= d; if (bump <= 0) home(); return; } if (!seg) return; seg.t += d;
+    if (st === 'fall') { const f = seg.t; px = seg.a + Math.min(1, f / .3) * .95; py = seg.y + Math.min(f, .3) * 1.4 - Math.max(0, f - .2) ** 2 * 14; if (f > 1.15) { home(); say('ตกน้ำ! เติมบล็อกอีกนิด'); } return; }
+    const f = Math.min(1, seg.t / (seg.hop ? .42 : .27)); px = seg.a + (seg.b - seg.a) * f; seg.v = seg.y + (seg.z - seg.y) * f + (seg.hop ? Math.sin(f * Math.PI) * .55 : 0); got.add(Math.round(px));
+    if (f >= 1) { py = seg.z; px = seg.b; seg = null; if (px >= N - 1) win(); else next(); }
+  };
+  const pic = (i, x, y, w, h = w * i.naturalHeight / i.naturalWidth) => i.naturalWidth && c.drawImage(i, x - w / 2, y - h, w, h);
+  const draw = () => {
+    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H); const X = x => ox + (x + .5) * S, Y = y => base - y * S;
+    for (const [x, y] of open()) { const p = .5 + .5 * Math.sin(t * 5 - x * .6), z = S * (.4 + p * .035); c.fillStyle = `rgba(255,255,255,${.16 + p * .26})`; c.strokeStyle = '#fff'; c.lineWidth = Math.max(3, S * .035); c.setLineDash([S * .13, S * .1]); c.beginPath(); c.roundRect(X(x) - z, Y(y + .5) - z, z * 2, z * 2, S * .16); c.fill(); c.stroke(); c.setLineDash([]); c.lineCap = 'round'; c.lineWidth = S * .08; c.beginPath(); c.moveTo(X(x) - S * .13, Y(y + .5)); c.lineTo(X(x) + S * .13, Y(y + .5)); c.moveTo(X(x), Y(y + .5) - S * .13); c.lineTo(X(x), Y(y + .5) + S * .13); c.stroke(); }
+    if (hov && st === 'idle' && hov[0] > 0 && hov[0] < N - 1 && hov[1] >= 0 && hov[1] < 4 && !has(...hov)) { c.globalAlpha = .4; pic(BL, X(hov[0]), Y(hov[1]), S, S); c.globalAlpha = 1; }
+    for (let x = 0; x < N; x++) for (let y = 0; y < M.h[x]; y++) pic(BL, X(x), Y(y) + 1, S + 1, S + 1);
+    for (const [id, a] of mine) { const [x, y] = id.split(',').map(Number), f = clamp((t - a) / .35), z = f < 1 ? 1 + Math.sin(f * Math.PI) * .22 : 1; pic(BL, X(x), Y(y) + 1 + (z - 1) * S * .5, (S + 1) * z, (S + 1) * z); }
+    M.g.forEach(([x, y]) => { if (!got.has(x)) { const s = S * .42; c.save(); c.translate(X(x), Y(y + 1.62) + Math.sin(t * 3 + x) * S * .05); c.scale(Math.cos(t * 2.4 + x) * .35 + .65, 1); pic(COIN, 0, s / 2, s); c.restore(); } });
+    pic(FL, X(1) - S * .1, Y(M.h[1]) + 3, S * .5); pic(won ? C1 : C0, X(N - 1), Y(M.h[N - 1]) + S * .06, S * (won ? 1.02 : .92));
+    const yy = seg && seg.v !== undefined ? seg.v : py, h = S * 1.08; let i = H0, dx = 0, dy = 0, a = 0; if (st === 'run') { i = seg && seg.hop ? H2 : Math.sin(t * 22) > 0 ? H1 : H0; dy = seg && !seg.hop ? -Math.abs(Math.sin(t * 22)) * S * .05 : 0; } else if (st === 'fall') { i = H3; a = Math.max(0, (seg ? seg.t : 0) - .3) * 3; } else if (st === 'wall') { i = H3; dx = Math.sin(t * 50) * S * .03; } else if (st === 'win') { i = H2; dy = -Math.abs(Math.sin(t * 6)) * S * .3; dx = -S * .62; }
+    const sq = st === 'idle' ? 1 + Math.sin(t * 3.2) * .02 : 1; c.save(); c.translate(X(px) + dx, Y(yy) + dy + S * .03); if (a) { c.translate(0, -h / 2); c.rotate(a); c.translate(0, h / 2); } c.scale(2 - sq, sq); if (i.naturalWidth) pic(i, 0, 0, h * i.naturalWidth / i.naturalHeight, h); c.restore();
+  };
+  size(); new ResizeObserver(() => { size(); draw(); }).observe(cv);
+  const loop = n => { if (!on) return; requestAnimationFrame(loop); const d = last ? Math.min(.033, (n - last) / 1000) : .016; last = n; step(d); draw(); };
+  seenBy(cv, s => { if (s && !on) { on = true; last = 0; requestAnimationFrame(loop); } else if (!s) on = false; });
+  window.__lab = () => ({ st, won, cells: open().map(([x, y]) => { const r = cv.getBoundingClientRect(); return [r.left + ox + (x + .5) * S, r.top + base - (y + .5) * S]; }) });
+}
 
 /* ---------- logo letters ---------- */
 {

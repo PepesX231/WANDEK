@@ -90,7 +90,7 @@ h1{position:relative;margin:0 0 0 -.02em;font-weight:700;font-size:clamp(54px,mi
 .f::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 45%,#ffffff8c 50%,transparent 55%) 50% 0/300% 100%;background-position:calc(50% + var(--g,-26)*1.1%) 0}
 .f small,.f strong,.f span{position:absolute;left:8.5%;z-index:2;white-space:nowrap;text-shadow:0 1px 0 #fff9}
 .f small{top:23%;font-size:2.9cqw;font-weight:700}.f strong{top:33%;font-size:9.7cqw;line-height:1.25;font-weight:700;color:#4A2200}.f span{top:66%;font-size:3.7cqw;font-weight:700}
-.f img{position:absolute;z-index:2;left:80%;top:50%;width:25%;translate:-50% -50%;filter:drop-shadow(0 6px 5px #7a430088)}.f.b{transform:translateZ(-20px) rotateY(180deg)}.f.b u,.f.b::before{scale:-1 1;translate:30% 0}.f.b img{left:50%;width:38%}
+.f img{position:absolute;z-index:2;left:80%;top:50%;width:29%;translate:-50% -50%;filter:drop-shadow(0 6px 5px #7a430088)}.f.b{transform:translateZ(-20px) rotateY(180deg)}.f.b u,.f.b::before{scale:-1 1;translate:30% 0}.f.b img{left:50%;width:38%}
 .lf{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,34px)}.lf img{width:clamp(90px,15vw,230px);animation:lift 1.6s ease-in-out infinite}.lf h2{padding-bottom:.1em}@keyframes lift{50%{transform:translateY(-14px) scaleY(1.04)}}#next .tw{margin-bottom:clamp(8px,1.6svh,18px)}#next .tkt{animation:none}
 /* seabed */
 #deep #end{min-height:max(100svh,690px);padding-top:clamp(70px,12svh,130px);padding-bottom:0;display:flex;flex-direction:column;align-items:center;overflow:hidden}

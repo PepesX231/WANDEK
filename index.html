@@ -37,8 +37,8 @@
     <p class="ev">วันเด็ก 2570</p>
     <h1 id="logo" aria-label="ไปล่าสมบัติกัน"><span class="lg w" aria-hidden="true"><i style="--i:0">ไป</i><i style="--i:1">ล่า</i><i style="--i:2">ส</i><i style="--i:3">ม</i><i style="--i:4">บั</i><i style="--i:5">ติ</i><i style="--i:6">กัน</i></span><span class="lg b" aria-hidden="true"><i style="--i:0">ไป</i><i style="--i:1">ล่า</i><i style="--i:2">ส</i><i style="--i:3">ม</i><i style="--i:4">บั</i><i style="--i:5">ติ</i><i style="--i:6">กัน</i></span><span class="lg g" aria-hidden="true"><button type="button" tabindex="-1" style="--i:0">ไป</button><button type="button" tabindex="-1" style="--i:1">ล่า</button><button type="button" tabindex="-1" style="--i:2">ส</button><button type="button" tabindex="-1" style="--i:3">ม</button><button type="button" tabindex="-1" style="--i:4">บั</button><button type="button" tabindex="-1" style="--i:5">ติ</button><button type="button" tabindex="-1" style="--i:6">กัน</button></span></h1>
     <p class="hook"><span>ออกแบบเกมสุดมันส์</span> <span>ชิงเส้นทางเข้ามหาลัย</span></p>
+    <p class="wb"><b>9 มกราคม 2570</b> <b>19:00–21:00 น.</b> <span>ออนไลน์บน Discord</span></p>
     <a class="btn" href="https://page.line.me/jkm4247u?openQrModal=true" target="_blank" rel="noopener">สมัครฟรี</a>
-    <p class="when"><span>9 มกราคม 2570</span> <span>19:00–21:00 น.</span> <span>ออนไลน์บน Discord</span></p>
   </div>
   <canvas id="sea" role="img" aria-label="หนูแฮมสเตอร์กัปตันนั่งเรือกลางทะเล แตะน้ำให้เกิดคลื่นได้"></canvas>
 </section>
@@ -46,14 +46,10 @@
 <div id="deep">
 <section id="get">
   <h2 class="r">ได้อะไรบ้าง?</h2>
-  <ul class="bbs">
-    <li><button class="bb" type="button" aria-label="แตะฟองให้แตก"><img src="img/g1.webp" alt=""></button><p>เล่นเกมกับเพื่อน</p></li>
-    <li><button class="bb" type="button" aria-label="แตะฟองให้แตก"><img src="img/g2.webp" alt=""></button><p>ออกแบบเกมเอง</p></li>
-    <li><button class="bb" type="button" aria-label="แตะฟองให้แตก"><img src="img/g3.webp" alt=""></button><p>ฝึกคิด แก้ปัญหา</p></li>
-    <li><button class="bb" type="button" aria-label="แตะฟองให้แตก"><img src="img/g4.webp" alt=""></button><p>ลุ้น Free Ticket</p></li>
-  </ul>
-  <button class="hc" style="--x:7%;--y:20%" aria-label="เก็บเหรียญ"><img src="img/coin.webp" alt=""></button>
-  <img class="fs" style="--y:1%;--w:92px;--t:34s;--d:-6s" src="img/fish1.webp" alt=""><img class="fs l" style="--y:95%;--w:150px;--t:52s;--d:-20s" src="img/turtle.webp" alt="">
+  <div class="gt">
+    <button class="gm" id="gm" type="button" aria-label="แตะหนูให้ตั๋วพุ่งออกมา"><img src="img/g4.webp" alt=""><strong>ลุ้น Free Ticket</strong></button>
+    <ul class="gs"><li><img src="img/g1.webp" alt="">เล่นเกมกับเพื่อน</li><li><img src="img/g2.webp" alt="">ออกแบบเกมเอง</li><li><img src="img/g3.webp" alt="">ฝึกคิด แก้ปัญหา</li></ul>
+  </div>
 </section>
 
 <section id="why">
@@ -61,6 +57,7 @@
   <div class="st" id="st">
     <i class="ray"></i><i class="disc"></i>
     <button class="hero1" id="hero1" type="button" aria-label="แตะหนูให้ของพุ่งออกมา"><img src="img/w1.webp" alt=""><img src="img/w2.webp" alt=""><img src="img/w3.webp" alt=""><img src="img/w4.webp" alt=""></button>
+    <span class="hint" id="hint" aria-hidden="true">แตะหนูเลย</span>
     <p class="big3" id="big3" aria-live="off"></p>
   </div>
   <div class="pk" id="pk" role="group" aria-label="เลือกหนู"><button type="button" data-w="คิดสร้างสรรค์" data-c="#FFB800" data-p="bulb,pencil,island,rocket" aria-label="คิดสร้างสรรค์" style="--c:#FFB800"><img src="img/w1.webp" alt=""></button><button type="button" data-w="แก้ปัญหาเป็น" data-c="#22C1FF" data-p="puzzle,puzzle,coin,gift" aria-label="แก้ปัญหาเป็น" style="--c:#22C1FF"><img src="img/w2.webp" alt=""></button><button type="button" data-w="เทคนิคแน่น" data-c="#35D07F" data-p="laptop,pad,rocket,phones" aria-label="เทคนิคแน่น" style="--c:#35D07F"><img src="img/w3.webp" alt=""></button><button type="button" data-w="สื่อสารเก่ง" data-c="#FF6B8B" data-p="chat,chat,phones,gift" aria-label="สื่อสารเก่ง" style="--c:#FF6B8B"><img src="img/w4.webp" alt=""></button></div>
@@ -106,6 +103,7 @@
     <div class="f b" aria-hidden="true"><u></u><img src="img/coin.webp" alt=""></div>
   </div></div>
   <div class="lf"><img src="img/liftl.webp" alt=""><h2 class="r">ลุ้นไปต่อฟรี</h2><img src="img/liftr.webp" alt=""></div>
+  <button class="hc h4" style="--x:8%;--y:22%" aria-label="เก็บเหรียญ"><img src="img/coin.webp" alt=""></button>
 </section>
 
 <section id="end">

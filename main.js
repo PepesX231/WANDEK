@@ -48,10 +48,10 @@ const bubbles = [];
     const top = deep.getBoundingClientRect().top, under = top < H * .55, w = dv.offsetWidth, small = W < 760, ds = scrollY - sy; sy = scrollY;
     if (under) {
       let i = 0; secs.forEach((s, j) => { if (s.getBoundingClientRect().top < H * .5) i = j; });
-      const tx = small ? W * (i % 2 ? .14 : .86) : W * SIDE[i], ty = Math.max(top + 90, H * (small ? .9 : i === 5 ? .56 : .8)) + Math.sin(t * 1.4) * 14; vx += ((tx - x) * 7 - vx * 3.6) * d; vy += ((ty - y) * 9 - vy * 4.4) * d; vy -= clamp(ds, -60, 60) * 1.5; x += vx * d; y += vy * d;
+      const calm = i === 0; const tx = calm ? W * 1.15 : small ? W * (i % 2 ? .14 : .86) : W * SIDE[i], ty = Math.max(top + 90, H * (small ? .9 : i === 5 ? .56 : .8)) + Math.sin(t * 1.4) * 14; vx += ((tx - x) * 7 - vx * 3.6) * d; vy += ((ty - y) * 9 - vy * 4.4) * d; vy -= clamp(ds, -60, 60) * 1.5; x += vx * d; y += vy * d;
       if (i === 5 && !small && Math.abs(vx) < 60) face = 1; else if (Math.abs(vx) > 60) face = vx < 0 ? -1 : 1; dv.style.opacity = small ? .95 : 1; dv.style.transform = `translate(${(x - w / 2).toFixed(1)}px,${(y - w * .6).toFixed(1)}px) scaleX(${face}) rotate(${clamp(vy * .035, -26, 26).toFixed(1)}deg)`;
-      breath -= d * (1 + Math.min(4, Math.abs(ds) * .1)); if (breath < 0) { breath = rnd(.25, .8); bubbles.push({ x: x - face * w * .1, y: y - w * .5, r: rnd(3, small ? 8 : 13), p: rnd(0, 6), v: rnd(70, 140) }); }
-      amb -= d; if (amb < 0) { amb = .55; bubbles.push({ x: rnd(0, W), y: H + 20, r: rnd(2, 8), p: rnd(0, 6), v: rnd(50, 120) }); }
+      breath -= d * (1 + Math.min(4, Math.abs(ds) * .1)); if (breath < 0 && !calm) { breath = rnd(.25, .8); bubbles.push({ x: x - face * w * .1, y: y - w * .5, r: rnd(3, small ? 8 : 13), p: rnd(0, 6), v: rnd(70, 140) }); }
+      amb -= d; if (amb < 0 && !calm) { amb = 1.1; bubbles.push({ x: rnd(0, W), y: H + 20, r: rnd(2, 8), p: rnd(0, 6), v: rnd(50, 120) }); }
     } else { dv.style.opacity = 0; x = W * .7; y = Math.min(H * .5, top); vx = vy = 0; }
     c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H); const surf = Math.max(-20, top - 6);
     for (let i = bubbles.length - 1; i >= 0; i--) { const b = bubbles[i]; if (b.pop) { b.r += 190 * d; b.a = (b.a ?? 1) - d * 4; if (b.a <= 0) { bubbles.splice(i, 1); continue; } c.globalAlpha = b.a; c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(b.x, b.y - ds, b.r, 0, 7); c.stroke(); c.globalAlpha = 1; b.y -= ds; continue; }
@@ -73,26 +73,27 @@ let openChest = () => {};
   }));
 }
 
-/* ---------- bubbles you can pop ---------- */
-$$('.bb').forEach(b => b.addEventListener('click', () => { if (b.classList.contains('pop')) return; const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 22, r.width * .46); b.classList.remove('back'); b.classList.add('pop'); setTimeout(() => { b.classList.remove('pop'); b.classList.add('back'); }, 1300); }));
 
 /* ---------- toys that burst out of whatever you tap ---------- */
 const toys = (x, y, names, n = 10, sz = 78) => { if (RM) return; for (let i = 0; i < n; i++) { const e = new Image(); e.src = `img/${names[i % names.length]}.webp`; e.className = 'toy'; e.alt = ''; const s = rnd(sz * .6, sz * 1.15); e.style.width = s + 'px'; document.body.append(e); let px = x - s / 2, py = y - s / 2, vx = rnd(-1, 1) * Math.min(640, innerWidth * .8), vy = rnd(-1150, -520), a = rnd(-40, 40), va = rnd(-420, 420), l = 0, t = i * -.018; const f = n2 => { const d = l ? Math.min(.033, (n2 - l) / 1000) : .016; l = n2; t += d; if (t > 0) { vy += 1750 * d; px += vx * d; py += vy * d; a += va * d; } e.style.transform = `translate(${px}px,${py}px) rotate(${a}deg) scale(${clamp(t * 6, .1, 1)})`; if (t < 2.2 && py < innerHeight + 200) requestAnimationFrame(f); else e.remove(); }; requestAnimationFrame(f); } };
 const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
+/* ---------- get: the ticket is the star ---------- */
+$('#gm').addEventListener('click', e => { const b = e.currentTarget; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 560); toys(...mid($('img', b)), ['tick', 'coin'], innerWidth < 760 ? 10 : 16, 92); });
+
 /* ---------- logo letters ---------- */
 {
   const h = $('#top'); h.classList.add('logoin'); setTimeout(() => h.classList.remove('logoin'), 1700);
   $$('#logo button').forEach((b, k) => b.addEventListener('click', () => { const g = $$('#logo .lg').map(r => r.children[k]); g.forEach(e => e.classList.remove('hit')); void b.offsetWidth; g.forEach(e => e.classList.add('hit')); setTimeout(() => g.forEach(e => e.classList.remove('hit')), 760); toys(...mid(b), ['coin'], 7, 52); }));
-  addEventListener('load', () => setTimeout(() => 'bulb,pencil,rocket,island,puzzle,gift,laptop,pad,phones,chat'.split(',').forEach(n => { new Image().src = `img/${n}.webp`; }), 2500));
+  addEventListener('load', () => setTimeout(() => 'tick,bulb,pencil,rocket,island,puzzle,gift,laptop,pad,phones,chat'.split(',').forEach(n => { new Image().src = `img/${n}.webp`; }), 2500));
 }
 
 /* ---------- why: character select ---------- */
 {
-  const st = $('#st'), hb = $('#hero1'), im = $$('img', hb), bs = $$('#pk button'), w = $('#big3'); let cur = -1, seen = false, tm = 0;
-  const go = i => { if (i === cur) return; cur = i; im.forEach((e, k) => e.classList.toggle('on', k === i)); bs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); st.style.setProperty('--c', bs[i].dataset.c); w.textContent = bs[i].dataset.w; w.classList.remove('in'); void w.offsetWidth; w.classList.add('in'); };
-  const arm = (d = 3000) => { clearTimeout(tm); if (seen && !RM) tm = setTimeout(() => { go((cur + 1) % 4); arm(); }, d); }, pop = () => { hb.classList.remove('tap'); void hb.offsetWidth; hb.classList.add('tap'); setTimeout(() => hb.classList.remove('tap'), 560); toys(...mid(hb), bs[cur].dataset.p.split(','), innerWidth < 760 ? 9 : 14); };
-  bs.forEach((b, i) => b.addEventListener('click', () => { go(i); setTimeout(pop, 260); arm(5000); })); hb.addEventListener('click', () => { pop(); arm(5000); });
+  const st = $('#st'), hb = $('#hero1'), im = $$('img', hb), bs = $$('#pk button'), w = $('#big3'); const hint = $('#hint'); let cur = -1, seen = false, tm = 0, mine = false;
+  const go = i => { if (i === cur) return; cur = i; im.forEach((e, k) => e.classList.toggle('on', k === i)); bs.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.classList.toggle('nx', !mine && k === (i + 1) % 4); }); st.style.setProperty('--c', bs[i].dataset.c); w.textContent = bs[i].dataset.w; w.classList.remove('in'); void w.offsetWidth; w.classList.add('in'); };
+  const arm = (d = 3000) => { clearTimeout(tm); if (seen && !RM && !mine) tm = setTimeout(() => { go((cur + 1) % 4); arm(); }, d); }, pop = () => { mine = true; hint.classList.add('off'); bs.forEach(b => b.classList.remove('nx')); hb.classList.remove('tap'); void hb.offsetWidth; hb.classList.add('tap'); setTimeout(() => hb.classList.remove('tap'), 560); toys(...mid(hb), bs[cur].dataset.p.split(','), innerWidth < 760 ? 9 : 14); };
+  bs.forEach((b, i) => b.addEventListener('click', () => { mine = true; clearTimeout(tm); go(i); setTimeout(pop, 260); })); hb.addEventListener('click', () => { clearTimeout(tm); pop(); });
   go(0); seenBy(st, s => { seen = s; arm(); }, { threshold: .35 });
 }
 

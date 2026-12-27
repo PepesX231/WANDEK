@@ -178,8 +178,7 @@ footer{position:relative;z-index:3;padding:22px var(--pad) 28px;background:#020C
 @media(max-width:760px){#top{min-height:max(100svh,920px)}.hook{font-size:min(5.7vw,25px)}.ds{width:calc(100% + 20px);margin-inline:-10px}}
 @media(min-width:761px){.ds{width:min(100%,1000px,96svh)}#deep #draw{padding-top:clamp(56px,8svh,100px)}}
 
-/* two tickets */
-.tks{display:grid;gap:clamp(10px,2.4svh,22px);justify-items:center;width:100%}.wt{text-wrap:balance}
-@media(min-width:761px){.tks{grid-template-columns:1fr 1fr;gap:clamp(24px,3.4vw,64px);width:min(100%,1320px);margin-bottom:clamp(10px,3svh,34px)}.tw{width:100%}.tk{width:min(100%,900px)}.ct{width:min(46vw,52svh*2.2)}}
-@media(max-width:760px){.tks .tw{width:min(100%,46svh)}}
+/* one ticket, two courses */
+.f small{top:17%}.f strong{top:26%}.f span{top:58%;font-size:4.1cqw;line-height:1.35}.f span+span{top:70%}
+.wt{text-wrap:balance}@media(min-width:761px){.tk{width:min(100%,900px)}}
 .tk [aria-current=true],.tk [aria-current=true]:hover{background:var(--gold);transform:scale(1.1)}

@@ -140,7 +140,7 @@ footer{position:relative;z-index:3;padding:22px var(--pad) 28px;background:#020C
 @media(max-width:760px){.wb{justify-content:center;gap:0 14px;padding:10px 18px;border-radius:20px}.wb b{font-size:min(5.5vw,22px)}.wb span{font-size:16px}
 .hint{left:58%;top:-4%}}
 .ray,.disc{pointer-events:none}.pk{position:relative;z-index:3}
-@media(max-width:760px){.hx{padding-top:clamp(72px,10.5svh,104px)}.wb{max-width:92vw;padding:9px 14px;gap:0 12px}.wb b{font-size:min(4.9vw,21px)}#top .h0{top:90%!important;left:50%!important}#why .hc{top:91%!important;left:50%!important}.hint{left:63%;top:3%}#next .h4{top:auto!important;bottom:4%!important;left:50%!important}}
+@media(max-width:760px){.hx{padding-top:clamp(72px,10.5svh,104px)}.wb{max-width:92vw;padding:9px 14px;gap:0 12px}.wb b{font-size:min(4.9vw,21px)}#top .h0{top:90%!important;left:50%!important}#why .hc{top:91%!important;left:50%!important}.hint{left:63%;top:3%}#next .h4{top:auto!important;bottom:-3%!important;left:50%!important}}
 #next h2 span{display:inline-block}@media(max-width:760px){#next h2{font-size:min(8vw,34px)}#end .btn.big{font-size:min(5.6vw,24px);white-space:nowrap}}
 @media(min-width:761px){#next h2{font-size:clamp(34px,3.6vw,62px)}}
 
@@ -177,3 +177,9 @@ footer{position:relative;z-index:3;padding:22px var(--pad) 28px;background:#020C
 .ds small{display:block;font-size:.8em;font-weight:400;opacity:.85}.ds figcaption{margin-top:16px;font-size:clamp(15px,1.1vw,18px);font-weight:500;color:#fff}
 @media(max-width:760px){#top{min-height:max(100svh,920px)}.hook{font-size:min(5.7vw,25px)}.ds{width:calc(100% + 20px);margin-inline:-10px}}
 @media(min-width:761px){.ds{width:min(100%,1000px,96svh)}#deep #draw{padding-top:clamp(56px,8svh,100px)}}
+
+/* two tickets */
+.tks{display:grid;gap:clamp(10px,2.4svh,22px);justify-items:center;width:100%}.wt{text-wrap:balance}
+@media(min-width:761px){.tks{grid-template-columns:1fr 1fr;gap:clamp(24px,3.4vw,64px);width:min(100%,1320px);margin-bottom:clamp(10px,3svh,34px)}.tw{width:100%}.tk{width:min(100%,900px)}.ct{width:min(46vw,52svh*2.2)}}
+@media(max-width:760px){.tks .tw{width:min(100%,46svh)}}
+.tk [aria-current=true],.tk [aria-current=true]:hover{background:var(--gold);transform:scale(1.1)}

@@ -159,24 +159,24 @@ const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width
   const cols = [0, 1, 2, 3, 4].map(i => { const s = document.createElement('span'); s.innerHTML = i === 2 ? '<i>:</i>' : Array.from({ length: 10 }, (_, d) => `<i>${d}</i>`).join(''); tmE.append(s); return s; });
   const cx = i => bs[i].parentElement.offsetLeft + bs[i].offsetWidth / 2, place = x => { kn.style.left = x + 'px'; $('img', kn).style.rotate = x * 1.6 + 'deg'; };
   const go = i => { if (i !== cur) { cur = i; const T = bs[i].dataset.h; cols.forEach((s, k) => { if (k !== 2) s.style.transform = `translateY(-${T[k]}em)`; }); wt.textContent = bs[i].dataset.t; ics.forEach((m, k) => m.classList.toggle('on', k === i)); bs.forEach((b, k) => b.setAttribute('aria-current', k === i)); } if (!drag) place(cx(i)); };
-  const arm = () => { clearTimeout(tm); if (seen && !RM && !touched) tm = setTimeout(() => { go((cur + 1) % 6); arm(); }, 2800); };
-  const nxt = () => { touched = true; go((cur + 1) % 6); toys(...mid($('#ic')), [['rocket', 'coin'], ['island', 'coin'], ['pencil', 'pad'], ['coin'], ['gift', 'phones', 'coin'], ['coin']][cur], 8, 64); }; $('#ic').addEventListener('click', nxt); $('#ct').addEventListener('click', nxt);
+  const arm = () => { clearTimeout(tm); if (seen && !RM && !touched) tm = setTimeout(() => { go((cur + 1) % bs.length); arm(); }, 2800); };
+  const nxt = () => { touched = true; go((cur + 1) % bs.length); toys(...mid($('#ic')), [['island', 'coin'], ['pencil', 'pad'], ['gift', 'phones', 'coin'], ['coin']][cur], 8, 64); }; $('#ic').addEventListener('click', nxt); $('#ct').addEventListener('click', nxt);
   bs.forEach((b, i) => { b.setAttribute('aria-label', b.dataset.h + ' ' + b.dataset.t); b.addEventListener('click', () => { touched = true; go(i); arm(); }); });
-  const X = e => clamp(e.clientX - tk.getBoundingClientRect().left, cx(0), cx(5)), near = x => bs.reduce((m, _, i) => Math.abs(cx(i) - x) < Math.abs(cx(m) - x) ? i : m, 0);
+  const X = e => clamp(e.clientX - tk.getBoundingClientRect().left, cx(0), cx(bs.length - 1)), near = x => bs.reduce((m, _, i) => Math.abs(cx(i) - x) < Math.abs(cx(m) - x) ? i : m, 0);
   kn.addEventListener('pointerdown', e => { drag = touched = true; tk.classList.add('drag'); kn.setPointerCapture(e.pointerId); clearTimeout(tm); e.preventDefault(); }); kn.style.touchAction = 'none';
   kn.addEventListener('pointermove', e => { if (!drag) return; const x = X(e); place(x); go(near(x)); }); const up = () => { if (!drag) return; drag = false; tk.classList.remove('drag'); go(cur); }; kn.addEventListener('pointerup', up); kn.addEventListener('pointercancel', up);
   go(0); addEventListener('resize', () => place(cx(cur))); if (document.fonts) document.fonts.ready.then(() => place(cx(cur))); seenBy($('#ck'), s => { seen = s; arm(); }, { threshold: .4 });
 }
 
-/* ---------- golden ticket: tilts with you, flick to spin ---------- */
-{
-  const w = $('#tw'), S = $('#tkt').style; let on = false, rx = 8, ry = -16, vy = 0, tx = 8, ty = -16, drag = null, last = 0, t = 0, free = 0;
+/* ---------- golden tickets: tilt with you, flick to spin ---------- */
+$$('.tw').forEach((w, k) => {
+  const S = $('.tkt', w).style; let on = false, rx = 8, ry = -16, vy = 0, tx = 8, ty = -16, drag = null, last = 0, t = k * 1.3, free = 0;
   addEventListener('pointermove', e => { if (!on) return; if (drag !== null) { const d = e.clientX - drag; drag = e.clientX; ry += d * .5; vy = d * 26; return; } if (e.pointerType !== 'mouse') return; free = 0; const r = w.getBoundingClientRect(); ty = clamp((e.clientX - r.left - r.width / 2) / r.width, -1, 1) * 34; tx = clamp((r.top + r.height / 2 - e.clientY) / r.height, -1, 1) * 18; });
   w.addEventListener('pointerdown', e => { drag = e.clientX; }); const up = () => { drag = null; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   const loop = n => { if (!on) return; requestAnimationFrame(loop); const d = last ? Math.min(.05, (n - last) / 1000) : .016; last = n; t += d; free += d; if (free > 1.5) { ty = Math.sin(t * .9) * 24; tx = 7 + Math.cos(t * .7) * 6; }
     if (drag === null) { if (Math.abs(vy) > 90) { ry += vy * d; vy *= Math.pow(.25, d); } else { vy = 0; const base = Math.round(ry / 360) * 360; ry += (base + ty - ry) * Math.min(1, d * 4); } } rx += (tx - rx) * Math.min(1, d * 5); S.setProperty('--rx', rx.toFixed(2) + 'deg'); S.setProperty('--ry', ry.toFixed(2) + 'deg'); S.setProperty('--g', (Math.sin(ry * Math.PI / 90) * 50).toFixed(2)); };
   if (!RM) seenBy(w, s => { if (s && !on) { on = true; last = 0; requestAnimationFrame(loop); } else if (!s) { on = false; drag = null; } });
-}
+});
 
 /* ---------- the chest: coins with weight. They land, pile up, and you can kick them around ---------- */
 {

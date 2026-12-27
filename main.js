@@ -56,7 +56,7 @@ const bubbles = [];
     const top = deep.getBoundingClientRect().top, under = top < H * .55, w = dv.offsetWidth, small = W < 760, ds = scrollY - sy; sy = scrollY;
     if (under) {
       let i = 0; secs.forEach((s, j) => { if (s.getBoundingClientRect().top < H * .5) i = j; });
-      const calm = i === 0; const tx = calm ? W * 1.15 : small ? W * (i % 2 ? .14 : .86) : W * SIDE[i], ty = Math.max(top + 90, H * (small ? .9 : i === 5 ? .56 : .8)) + Math.sin(t * 1.4) * 14; vx += ((tx - x) * 7 - vx * 3.6) * d; vy += ((ty - y) * 9 - vy * 4.4) * d; vy -= clamp(ds, -60, 60) * 1.5; x += vx * d; y += vy * d;
+      const calm = i < 2; const tx = calm ? W * 1.15 : small ? W * (i % 2 ? .14 : .86) : W * SIDE[Math.max(0, i - 1)], ty = Math.max(top + 90, H * (small ? .9 : i === 6 ? .56 : .8)) + Math.sin(t * 1.4) * 14; vx += ((tx - x) * 7 - vx * 3.6) * d; vy += ((ty - y) * 9 - vy * 4.4) * d; vy -= clamp(ds, -60, 60) * 1.5; x += vx * d; y += vy * d;
       if (i === 5 && !small && Math.abs(vx) < 60) face = 1; else if (Math.abs(vx) > 60) face = vx < 0 ? -1 : 1; dv.style.opacity = small ? .95 : 1; dv.style.transform = `translate(${(x - w / 2).toFixed(1)}px,${(y - w * .6).toFixed(1)}px) scaleX(${face}) rotate(${clamp(vy * .035, -26, 26).toFixed(1)}deg)`;
       breath -= d * (1 + Math.min(4, Math.abs(ds) * .1)); if (breath < 0 && !calm) { breath = rnd(.25, .8); bubbles.push({ x: x - face * w * .1, y: y - w * .5, r: rnd(3, small ? 8 : 13), p: rnd(0, 6), v: rnd(70, 140) }); }
       amb -= d; if (amb < 0 && !calm) { amb = 1.1; bubbles.push({ x: rnd(0, W), y: H + 20, r: rnd(2, 8), p: rnd(0, 6), v: rnd(50, 120) }); }
